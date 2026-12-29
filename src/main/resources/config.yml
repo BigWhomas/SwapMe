@@ -1,0 +1,11 @@
+# SwapMe Config
+# Allows you to choose between odds or time based swapping
+
+# Sets the odds of two players swapping locations
+SwapChance: 10000
+
+# Enables set time-based swapping of player locations
+TimeMode: False
+
+# Sets the time between random players swapping in seconds
+SwapInterval: 300
