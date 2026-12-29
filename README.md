@@ -5,7 +5,7 @@ A simple, lightweight plugin, initially developed in 2020. Designed for my SMP a
 This version is improved and slightly expanded upon as it fixes a major flaw from the original code, and allows the user to choose between odds-based swapping or set time-based swapping. It also allows the defining of both odds and time in the config.
 
 ## Requirements
-- **Paper** (or Purpur) **1.21+**
+- **Paper** (or Purpur) **1.21+** **(Should work on latest 26.x releases, but currently untested)**
 - **Java 21+**
 - At least **2 players online** for swaps to trigger
 
