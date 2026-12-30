@@ -5,13 +5,13 @@
 SwapChance: 10000
 
 # Enables set time-based swapping of player locations
-TimeMode: False
+TimeMode: false
 
 # Sets the time between random players swapping in seconds
 SwapInterval: 300
 
 # Sets which worlds should be ignored by the plugin (remove # to disable worlds, or rename them / add custom worlds!)
 DisabledWorlds:
-  #- "world"
-  #- "world_nether"
-  #- "world_the_end"
+  # - "world"
+  # - "world_nether"
+  # - "world_the_end"
