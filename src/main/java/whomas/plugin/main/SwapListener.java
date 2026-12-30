@@ -32,6 +32,7 @@ public class SwapListener implements Listener {
       if (plugin.getConfig().getBoolean("TimeMode", false)) {return;}
       if (!event.hasChangedBlock()) return;
       Player player = event.getPlayer();
+      if (isInSpawnProtection(plugin, player)) {return;}
       if (isWorldDisabled(plugin, player)) {return;}
       // Generates a random number using the value set in SwapChance, or defaults to 10k
       int chance = Math.max(1, plugin.getConfig().getInt("SwapChance", 10000));
@@ -70,6 +71,15 @@ public class SwapListener implements Listener {
          if (worldName.equalsIgnoreCase(player.getWorld().getName())) return true;
       }
       return false;
+   }
+
+   public static boolean isInSpawnProtection(SwapMe plugin, Player player) {
+      int spawnProtection = plugin.getConfig().getInt("SpawnProtectionRadius", 0);
+      if (spawnProtection <= 0) {return false;}
+      Location spawnLoc = player.getWorld().getSpawnLocation();
+      Location playerLoc = player.getLocation();
+      int distance = (int)spawnLoc.distance(playerLoc);
+       return distance < spawnProtection;
    }
 
    public static ArrayList<Player> getEligiblePlayers(SwapMe plugin) {

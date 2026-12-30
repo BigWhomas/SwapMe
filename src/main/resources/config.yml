@@ -19,3 +19,6 @@ DisabledWorlds:
   # - "world"
   # - "world_nether"
   # - "world_the_end"
+
+# Sets the radius around spawn in which players are unable to swap locations (0 = off)
+SpawnProtectionRadius: 0
