@@ -28,6 +28,11 @@ public class SwapMe extends JavaPlugin {
       this.getLogger().info("> Then It's A Safe Sign The Plugin Works");
    }
 
+   @Override public void onLoad() {
+      if (getServer().getPluginManager().getPlugin("WorldGuard") == null) {return;}
+      WorldGuardHook.registerFlag();
+   }
+
    public void applyConfigMode() {
       if (swapTask != null) {swapTask.cancel(); swapTask = null;}
       // Checks whether set time-based swapping is enabled within the config
