@@ -19,12 +19,28 @@ When a swap happens, both players swap positions, receive Nausea, hear a Nether 
 Edit `plugins/SwapMe/config.yml` and restart the server after changing settings:
 
 ```yaml
-# Set to true for timer-based swaps, or false for random block-step odds
-TimeMode: false
+# SwapMe Config
+# Allows you to choose between odds or time based swapping
 
-# Odds per new block stepped when TimeMode is false (1 in SwapChance)
+# Permission
+# swapme.Reload
+# Allows player to reload plugin config file
+
+# Sets the odds of two players swapping locations
 SwapChance: 10000
 
-# Time between swaps in seconds when TimeMode is true (300 = 5 minutes)
+# Enables set time-based swapping of player locations
+TimeMode: false
+
+# Sets the time between random players swapping in seconds
 SwapInterval: 300
+
+# Sets which worlds should be ignored by the plugin (remove # to disable worlds, or rename them / add custom worlds!)
+DisabledWorlds:
+  # - "world"
+  # - "world_nether"
+  # - "world_the_end"
+
+# Sets the radius around spawn in which players are unable to swap locations (0 = off)
+SpawnProtectionRadius: 0
 ```
