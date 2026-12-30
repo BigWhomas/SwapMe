@@ -1,6 +1,6 @@
 main: whomas.plugin.main.SwapMe
 name: SwapMe
-version: 1.1
+version: 1.2
 api-version: 1.21
 author: BigWhomas
 description: Randomly Selects Two Players And Swaps Their Positions
