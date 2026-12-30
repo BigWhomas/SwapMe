@@ -1,8 +1,5 @@
 package whomas.plugin.main;
 
-import java.util.ArrayList;
-import java.util.Random;
-
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
@@ -15,6 +12,10 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
 public class SwapListener implements Listener {
    private final SwapMe plugin;
    private final Random rand = new Random();
@@ -22,6 +23,7 @@ public class SwapListener implements Listener {
    public SwapListener(SwapMe plugin) {
       this.plugin = plugin;
       this.plugin.getServer().getPluginManager().registerEvents(this, plugin);
+
    }
 
    @EventHandler
@@ -29,12 +31,13 @@ public class SwapListener implements Listener {
    public void onStep(PlayerMoveEvent event) {
       if (!event.hasChangedBlock()) return;
       Player player = event.getPlayer();
+      if (isWorldDisabled(plugin, player)) {return;}
       // Generates a random number using the value set in SwapChance, or defaults to 10k
       int chance = Math.max(1, plugin.getConfig().getInt("SwapChance", 10000));
 
       // If the random number is equal to 0, then the plugin populates an array with all players online
       if (rand.nextInt(chance) == 0) {
-         ArrayList<Player> players = new ArrayList<>(Bukkit.getOnlinePlayers());
+         ArrayList<Player> players = getEligiblePlayers(plugin);
          // Checks if there's more than 2-players online, if not, the plugin doesn't bother doing anything
          if(players.size() < 2) {return;}
          // Removes the first chosen player from the reaping pool so that they don't get swapped with themselves
@@ -58,5 +61,23 @@ public class SwapListener implements Listener {
       second.teleport(oldloc);
       first.playSound(first.getLocation(), Sound.BLOCK_PORTAL_TRAVEL, 0.1F, 0.1F);
       second.playSound(second.getLocation(), Sound.BLOCK_PORTAL_TRAVEL, 0.1F, 0.1F);
+   }
+
+   public static boolean isWorldDisabled(SwapMe plugin, Player player) {
+      List<String> disabledWorlds = plugin.getConfig().getStringList("DisabledWorlds");
+      for (String worldName : disabledWorlds) {
+         if (worldName.equalsIgnoreCase(player.getWorld().getName())) return true;
+      }
+      return false;
+   }
+
+   public static ArrayList<Player> getEligiblePlayers(SwapMe plugin) {
+      ArrayList<Player> eligible = new ArrayList<>();
+      for (Player p : Bukkit.getOnlinePlayers()) {
+         if (!isWorldDisabled(plugin, p)) {
+            eligible.add(p);
+         }
+      }
+      return eligible;
    }
 }
