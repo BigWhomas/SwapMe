@@ -22,3 +22,16 @@ DisabledWorlds:
 
 # Sets the radius around spawn in which players are unable to swap locations (0 = off)
 SpawnProtectionRadius: 0
+
+# Toggles whether swap wards should be useable
+AllowWards: true
+
+# Name used to identify swap wards
+WardItemName: "Swap Ward"
+
+# Items that act as charms and their maximum charges
+WardItems:
+  AMETHYST_SHARD: 15
+  ECHO_SHARD: 50
+  CONDUIT: 75
+  NETHER_STAR: 150
