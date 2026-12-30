@@ -1,6 +1,10 @@
 # SwapMe Config
 # Allows you to choose between odds or time based swapping
 
+# Permission
+# swapme.Reload
+# Allows player to reload plugin config file
+
 # Sets the odds of two players swapping locations
 SwapChance: 10000
 

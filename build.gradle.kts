@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "whomas.plugin"
-version = "1.0"
+version = "1.1"
 
 repositories {
     mavenCentral()
@@ -29,4 +29,15 @@ tasks {
     runServer {
         minecraftVersion("1.21.11")
     }
+}
+
+tasks.register<xyz.jpenilla.runpaper.task.RunServer>("runServer26") {
+    group = "run paper"
+    description = "Runs a Paper 26.3 test server using Java 25."
+    minecraftVersion("26.4.1")
+    runDirectory.set(layout.projectDirectory.dir("run-26"))
+    javaLauncher.set(javaToolchains.launcherFor {
+        languageVersion.set(JavaLanguageVersion.of(25))
+    })
+    pluginJars.from(project.tasks.jar)
 }

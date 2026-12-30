@@ -29,6 +29,7 @@ public class SwapListener implements Listener {
    @EventHandler
    // Checks for a player moving before reaping them for the swap
    public void onStep(PlayerMoveEvent event) {
+      if (plugin.getConfig().getBoolean("TimeMode", false)) {return;}
       if (!event.hasChangedBlock()) return;
       Player player = event.getPlayer();
       if (isWorldDisabled(plugin, player)) {return;}
