@@ -4,11 +4,18 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
@@ -43,9 +50,12 @@ public class SwapListener implements Listener {
          if(players.size() < 2) {return;}
          // Removes the first chosen player from the reaping pool so that they don't get swapped with themselves
          players.remove(player);
-         // Picks a second player to be reaped for teleport
-         Player randomPlayer = players.get(rand.nextInt(players.size()));
-         swapPlayers(player, randomPlayer);
+         Player playerA;
+         if (WardUtils.WardProtection(plugin, player)) {playerA = pickUnprotectedPlayers(plugin, players);}
+         else{playerA = player;}
+         Player playerB = pickUnprotectedPlayers(plugin, players);
+         if (playerA == null || playerB == null) return;
+         swapPlayers(playerA, playerB);
 
       }
 
@@ -62,6 +72,42 @@ public class SwapListener implements Listener {
       second.teleport(oldloc);
       first.playSound(first.getLocation(), Sound.BLOCK_PORTAL_TRAVEL, 0.1F, 0.1F);
       second.playSound(second.getLocation(), Sound.BLOCK_PORTAL_TRAVEL, 0.1F, 0.1F);
+   }
+
+   // Makes wards craftable in anvils and stops them being mass-produced
+
+   @EventHandler public void onAnvilClick(InventoryClickEvent event) {
+      if (event.getInventory().getType() != InventoryType.ANVIL) {return;}
+      if (event.getRawSlot() != 2) {return;}
+      if (!(event.getWhoClicked() instanceof Player player))  {return;}
+      ItemStack item = event.getCurrentItem();
+      if (!WardUtils.isWard(plugin, item)) {return;}
+      if (item.getAmount() > 1) {event.setCancelled(true); player.sendMessage(Component.text("Only 1 ward craftable at a time.", NamedTextColor.RED)); return;}
+      ItemMeta meta = item.getItemMeta();
+      NamespacedKey key = new NamespacedKey(plugin, "ward_charges");
+      PersistentDataContainer pdc = meta.getPersistentDataContainer();
+      if (pdc.has(key, PersistentDataType.INTEGER)) {return;}
+      int maxCharges = plugin.getConfig().getConfigurationSection("WardItems").getInt(item.getType().name());
+      if (maxCharges <= 0) return;
+      pdc.set(key, PersistentDataType.INTEGER, maxCharges);
+      meta.lore(List.of(Component.text("Charges: " + maxCharges + " / " + maxCharges, NamedTextColor.GRAY)));
+      meta.setMaxStackSize(1);
+      item.setItemMeta(meta);
+      player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.0F, 1.0F);
+      player.sendMessage(Component.text("A new ward has been crafted. It currently has " + maxCharges + " charges.", NamedTextColor.GOLD));
+
+   }
+
+   // This section contains all of the general and protection checks that get called by the sections above, as well as in the main class when using the time-based mode
+
+   public static ArrayList<Player> getEligiblePlayers(SwapMe plugin) {
+      ArrayList<Player> eligible = new ArrayList<>();
+      for (Player p : Bukkit.getOnlinePlayers()) {
+         if (!isPlayerRestricted(plugin, p)) {
+            eligible.add(p);
+         }
+      }
+      return eligible;
    }
 
    public static boolean isWorldDisabled(SwapMe plugin, Player player) {
@@ -85,18 +131,18 @@ public class SwapListener implements Listener {
       if(isWorldDisabled(plugin, player))  {return true;}
       if(isInSpawnProtection(plugin, player)) {return true;}
       if (Bukkit.getPluginManager().isPluginEnabled("WorldGuard")) {
-         if (WorldGuardHook.isSwapDenied(player)) {return true;}
+          return WorldGuardHook.isSwapDenied(player);
       }
       return false;
    }
 
-   public static ArrayList<Player> getEligiblePlayers(SwapMe plugin) {
-      ArrayList<Player> eligible = new ArrayList<>();
-      for (Player p : Bukkit.getOnlinePlayers()) {
-         if (!isPlayerRestricted(plugin, p)) {
-            eligible.add(p);
-         }
+   public static Player pickUnprotectedPlayers (SwapMe plugin, ArrayList<Player> pool) {
+      while (!pool.isEmpty()) {
+         Player candidate = pool.get(plugin.rand.nextInt(pool.size()));
+         pool.remove(candidate);
+         if (!WardUtils.WardProtection(plugin, candidate)) {return candidate;}
       }
-      return eligible;
+      return null;
    }
+
 }

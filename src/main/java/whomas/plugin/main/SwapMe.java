@@ -43,9 +43,9 @@ public class SwapMe extends JavaPlugin {
             public void run() {
                ArrayList<Player> players = SwapListener.getEligiblePlayers(SwapMe.this);
                if (players.size() < 2) return;
-               Player playerA = players.get(rand.nextInt(players.size()));
-               players.remove(playerA);
-               Player playerB = players.get(rand.nextInt(players.size()));
+               Player playerA = SwapListener.pickUnprotectedPlayers(SwapMe.this, players);
+               Player playerB = SwapListener.pickUnprotectedPlayers(SwapMe.this, players);
+               if (playerA == null || playerB == null) return;
                SwapListener.swapPlayers(playerA, playerB);
             }
          }.runTaskTimer(this, intervalTicks, intervalTicks);
