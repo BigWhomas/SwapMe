@@ -5,6 +5,10 @@
 # swapme.Reload
 # Allows player to reload plugin config file
 
+# WorldGuard flag
+# swapme-allow (default is true)
+# Disable swapping with: /rg flag <region> swapme-allow deny
+
 # Sets the odds of two players swapping locations
 SwapChance: 10000
 
