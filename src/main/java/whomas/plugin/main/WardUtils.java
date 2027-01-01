@@ -2,6 +2,7 @@ package whomas.plugin.main;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
@@ -42,7 +43,7 @@ public class WardUtils {
 
             if (remainingCharges > 0) {
                 pdc.set(key, PersistentDataType.INTEGER, remainingCharges);
-                meta.lore(List.of(Component.text("Charges: " + remainingCharges + " / " + maxCharges, NamedTextColor.GRAY)));
+                meta.lore(List.of(Component.text("Charges: " + remainingCharges + " / " + maxCharges, getLoreColor(maxCharges)).decoration(TextDecoration.ITALIC, false)));
                 item.setItemMeta(meta);
                 player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.0F, 1.0F);
                 player.sendMessage(Component.text("You have been protected by your ward. You have " + remainingCharges + " left.", NamedTextColor.GOLD));
@@ -52,7 +53,7 @@ public class WardUtils {
 
         }
         return false;
-    }
+}
 
     public static boolean isWard (SwapMe plugin, ItemStack item) {
         if (!plugin.getConfig().getBoolean("AllowWards", true)) {return false;}
@@ -67,4 +68,12 @@ public class WardUtils {
 
         return displayName.equalsIgnoreCase(wardName);
     }
+
+    public static NamedTextColor getLoreColor(int maxCharges) {
+        if (maxCharges >= 150) {return NamedTextColor.AQUA;}
+        else if (maxCharges >= 50) {return NamedTextColor.YELLOW;}
+        else {return NamedTextColor.GRAY;}
+            
+    }
+
 }

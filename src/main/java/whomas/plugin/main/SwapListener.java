@@ -2,6 +2,7 @@ package whomas.plugin.main;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -84,14 +85,17 @@ public class SwapListener implements Listener {
       if (!WardUtils.isWard(plugin, item)) {return;}
       if (item.getAmount() > 1) {event.setCancelled(true); player.sendMessage(Component.text("Only 1 ward craftable at a time.", NamedTextColor.RED)); return;}
       ItemMeta meta = item.getItemMeta();
+      Component name = meta.customName();
+      if (name == null) {return;}
       NamespacedKey key = new NamespacedKey(plugin, "ward_charges");
       PersistentDataContainer pdc = meta.getPersistentDataContainer();
       if (pdc.has(key, PersistentDataType.INTEGER)) {return;}
       int maxCharges = plugin.getConfig().getConfigurationSection("WardItems").getInt(item.getType().name());
       if (maxCharges <= 0) return;
       pdc.set(key, PersistentDataType.INTEGER, maxCharges);
-      meta.lore(List.of(Component.text("Charges: " + maxCharges + " / " + maxCharges, NamedTextColor.GRAY)));
+      meta.lore(List.of(Component.text("Charges: " + maxCharges + " / " + maxCharges, WardUtils.getLoreColor(maxCharges)).decoration(TextDecoration.ITALIC, false)));
       meta.setMaxStackSize(1);
+      meta.customName(name.decoration(TextDecoration.ITALIC, false));
       item.setItemMeta(meta);
       player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.0F, 1.0F);
       player.sendMessage(Component.text("A new ward has been crafted. It currently has " + maxCharges + " charges.", NamedTextColor.GOLD));
