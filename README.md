@@ -16,7 +16,7 @@ When a swap happens, both players swap positions, receive Nausea, hear a Nether 
 - **Time Mode (`TimeMode: true`):** Every `SwapInterval` seconds, two random online players are swapped automatically.
 
 ## Configuration
-Edit `plugins/SwapMe/config.yml` and restart the server after changing settings:
+Edit `plugins/SwapMe/config.yml` and use `/swapme reload` or restart the server after changing settings:
 
 ```yaml
 # SwapMe Config
@@ -25,6 +25,10 @@ Edit `plugins/SwapMe/config.yml` and restart the server after changing settings:
 # Permission
 # swapme.Reload
 # Allows player to reload plugin config file
+
+# WorldGuard flag
+# swapme-allow (default is true)
+# Disable swapping with: /rg flag <region> swapme-allow deny
 
 # Sets the odds of two players swapping locations
 SwapChance: 10000
@@ -43,4 +47,18 @@ DisabledWorlds:
 
 # Sets the radius around spawn in which players are unable to swap locations (0 = off)
 SpawnProtectionRadius: 0
+
+# Toggles whether swap wards should be useable
+AllowWards: true
+
+# Name used to identify swap wards
+WardItemName: "Swap Ward"
+
+# Items that act as charms and their maximum charges
+WardItems:
+  AMETHYST_SHARD: 15
+  ECHO_SHARD: 50
+  CONDUIT: 75
+  NETHER_STAR: 150
+
 ```
